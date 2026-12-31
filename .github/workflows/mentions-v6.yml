@@ -1,0 +1,23 @@
+name: Index public names in v6 OCR
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mentions-v6.yml']
+permissions:
+  contents: read
+concurrency: mentions-v6
+jobs:
+  index:
+    if: github.repository == 'Bigjd240/Epstein-research-data'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Scan OCR and report counts with source locators
+        run: |
+          python3 -m venv "$RUNNER_TEMP/matcher"
+          "$RUNNER_TEMP/matcher/bin/pip" install --only-binary=:all: pyahocorasick==2.1.0
+          "$RUNNER_TEMP/matcher/bin/python" -u mentions_v6.py
