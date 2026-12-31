@@ -1,0 +1,23 @@
+name: Verify and search v6 OCR
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/archive-audit.yml']
+permissions:
+  contents: read
+concurrency: archive-audit
+jobs:
+  audit:
+    if: github.repository == 'Bigjd240/Epstein-research-data'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify upstream parts and count indexed matches
+        run: |
+          mkdir -p archive-audit
+          cp sample.json archive-audit/sample.json
+          python3 -I -u audit.py
